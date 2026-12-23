@@ -1,10 +1,28 @@
 # Building and Analyzing a Stock Portfolio
 
-Does optimizing portfolio weights beat simply splitting money equally? This project compares three weighting schemes on the same six large-cap US stocks against `SPY`, using daily data from January 1995 to December 2026.
+Does optimizing portfolio weights beat simply splitting money equally? In-sample, yes. Out of sample on sector ETFs, there was no meaningful difference.
+
+The project has two parts: an analysis of six large-cap US stocks (1995-2026) that I designed and led with a team of three, and my own walk-forward test of whether its main result holds up without hindsight (2004-2026).
+
+## Out-of-sample test (individual extension)
+
+![Out-of-sample growth of $1, net of trading costs](images/out_of_sample.png)
+
+| January 2004 to December 2026, net of costs | Annualized return | Volatility | Sharpe | Max drawdown |
+|---|---|---|---|---|
+| Sector ETFs: max Sharpe | 11.78% | 17.58% | 0.57 | -44.68% |
+| Sector ETFs: equal weight | 11.64% | 17.79% | 0.56 | -53.54% |
+| Six stocks: max Sharpe | 18.44% | 18.26% | 0.91 | -41.08% |
+| Six stocks: equal weight | 16.52% | 18.48% | 0.80 | -43.63% |
+| SPY | 11.83% | 18.64% | 0.54 | -55.19% |
+
+- **Sector ETFs: no meaningful difference.** The Sharpe gap is 0.015, with a 95% block-bootstrap interval of -0.14 to +0.16. Max Sharpe led in the first half of the sample and trailed in the second.
+- **Six stocks: not conclusive.** The gap is 0.115, with an interval of -0.04 to +0.27. These stocks were picked with hindsight, so their lead over `SPY` is not evidence of skill.
+- **Setup:** weights refitted monthly on the previous 1,260 trading days, 30% cap per holding, Ledoit-Wolf covariance, 10 bps cost on turnover and lagged historical T-bill rates. The notebook includes a check that changing future returns leaves earlier results unchanged.
+
+## In-sample analysis (group project)
 
 ![Growth of $1 in each portfolio vs. SPY](images/cumulative_returns.png)
-
-## Results
 
 | | SPY | Equal weight | Max Sharpe |
 |---|---|---|---|
@@ -22,7 +40,7 @@ Does optimizing portfolio weights beat simply splitting money equally? This proj
 - **Low beta cut volatility but not efficiency.** An inverse-beta portfolio had the lowest volatility (17.7%) but a Sharpe ratio of 0.65, no better than equal weighting, so it was dropped.
 - **Returns are far from normal.** Excess kurtosis runs from 9 to 11, so risk measures that assume normality understate large losses.
 
-## Method
+## Method (group project)
 
 1. Download adjusted closes with `yfinance` and compute daily simple returns.
 2. Build equal-weight, max-Sharpe (`PyPortfolioOpt`) and inverse-beta (CAPM regressions in `statsmodels`) portfolios.
@@ -31,10 +49,9 @@ Does optimizing portfolio weights beat simply splitting money equally? This proj
 
 ## Limitations
 
-- No out-of-sample test of the optimized weights.
-- Survivorship and selection bias in the choice of stocks.
-- Constant weights imply daily rebalancing, with no transaction costs.
-- One flat risk-free rate (4.05%) is applied to all three decades.
+- Out-of-sample test: only one lookback window and one cost level were run.
+- Both parts: the six stocks carry survivorship and selection bias.
+- Group analysis only: constant weights imply daily rebalancing with no trading costs, and one flat risk-free rate (4.05%) covers all three decades. The Sharpe ratios in the two parts are therefore not directly comparable.
 
 ## Run it
 
@@ -47,6 +64,7 @@ No API key is needed. Yahoo revises adjusted prices over time, so results may di
 
 ## About
 
-Group project by a team of three in the MS Finance program at Baruch College (Fall 2026). I led the team: I set up the notebook, coordinated the work and kept the final version consistent. I also wrote the inverse-beta portfolio and portfolio selection sections.
+**Designed and led by Pharoah Evelyn.** This began as a three-person group project in the MS Finance program at Baruch College (Fall 2026).
 
-Pharoah Evelyn
+- **My role in the group project:** I set up the notebook and its structure, proposed the max-Sharpe optimization with PyPortfolioOpt, wrote the inverse-beta portfolio and portfolio selection sections, and coordinated the team through to the final version. My two teammates contributed code and discussion for other sections.
+- **My solo work:** the out-of-sample test (Section 8), added after the group project was finished.
